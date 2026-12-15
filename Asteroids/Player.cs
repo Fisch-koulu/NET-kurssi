@@ -14,11 +14,11 @@ namespace Asteroids
 
         Rectangle rect;
         Vector2 position;
-        Vector2 size = new Vector2(30,30);
+        Vector2 size;
 
         //liikkuminen
         Vector2 velocity = Vector2.Zero;
-        Vector2 acceleration = new Vector2(100,100);
+        float acceleration = 100f;
         float maxSpeed;
 
         //suunta ja kääntyminen
@@ -36,17 +36,35 @@ namespace Asteroids
         double lastShootTime;
         double shootInterval = 1;
         float bulletShootSpeed = 100;
+        Texture2D bulletTexture;
 
         //sprite
         Sprite sprite;
         public WrapAround wrap;
 
-        public Player(Texture2D texture, Vector2 position, float speed, float turnSpeed, KeyboardKey shootKey) 
+        //pisteet
+        private int pisteet = 0;
+        //private int elämät = 3;
+
+        public int Pisteet { get => pisteet; set => pisteet = value; }
+        public Vector2 Position { get => position; }
+
+        //reset player
+        Vector2 oldPos;
+        Vector2 oldDir;
+
+        //sound
+        Sound laserSound;
+
+        public Player(Texture2D texture, Texture2D bulletTexture, Vector2 position, float speed, float turnSpeed, KeyboardKey shootKey, Sound laserSound) 
         {
             //pelaajan paikka
             this.position = position;
+            oldPos = position;
             //suunta
             direction = new Vector2(0,-1);
+            oldDir = direction;
+            size = new Vector2(texture.Width, texture.Height);
             rect = new Rectangle(position,size);
 
             //pelaajan liikkumis- ja kääntönopeus
@@ -59,22 +77,48 @@ namespace Asteroids
             //ammusten luonti
             bullets = new List<Bullet>();
             this.shootKey = shootKey;
+            //laser sound
+            this.laserSound = laserSound;
 
             //sprite
             this.texture = texture;
             sprite = new Sprite(texture);
 
             wrap = new WrapAround(position, texture);
+
+            //bulletin texture
+            this.bulletTexture = bulletTexture;
         }
 
         public void Update()
         {
+            /*if (Raylib.GetTime() - respawnTimer > respawWaitLength)
+            {
+                respawnTimer = Raylib.GetTime();
+                Console.WriteLine(respawnTimer);
+                return;
+            }*/
+
             wrap.Position = position;
-            if (wrap.OutOfBoundsCheck()) 
-            { 
-                position = wrap.Position; 
+            wrap.OutOfBoundsDraw(sprite, angleRad);
+            if (wrap.OutOfBoundsCheck()) { position = wrap.Position; }
+
+            if (Raylib.IsKeyDown(KeyboardKey.W)) { Accelarate(); }
+            Move();
+            TurnMove();
+            ShootUpdate();
+        }
+
+        private void Accelarate()
+        {
+            float deltaTime = Raylib.GetFrameTime();
+            //velocity += acceleration * deltaTime;
+            velocity += direction * acceleration * deltaTime;
+            //Console.WriteLine($"{velocity} {acceleration} {deltaTime}");
+            if (velocity.Length() > maxSpeed)
+            {
+                velocity = Vector2.Normalize(velocity) * maxSpeed;
             }
-            if (Raylib.IsKeyDown(KeyboardKey.W)) { Move(); }
         }
 
         /// <summary>
@@ -83,14 +127,9 @@ namespace Asteroids
         public void Move()
         {
             float deltaTime = Raylib.GetFrameTime(); //en enää jaksanut kirjoittaa uudeleen.
-            velocity += acceleration * deltaTime;
-            //Console.WriteLine($"{velocity} {acceleration} {deltaTime}");
-            if (velocity.Length() > maxSpeed)
-            {
-                velocity = Vector2.Normalize(velocity) * maxSpeed; 
-            }
+            
             //laske paikka
-            position += direction * velocity * deltaTime;
+            position += velocity * deltaTime;
             //laske piirtopaikka
             rectDestination = new Rectangle(position, texture.Width/2f, texture.Height/2f);
 
@@ -129,6 +168,7 @@ namespace Asteroids
         public void DrawPlayer()
         {
             sprite.DrawRotated(position, angleRad);
+           // Raylib.DrawCircleV(position, texture.Height, Color.Green);
             /*trans = new Transforma(position, direction, 100f);
             trans.Move();
             position = trans.Position;
@@ -139,14 +179,27 @@ namespace Asteroids
             //Raylib.DrawLineV(position + (direction * size / 2), position + (direction * size), Color.Blue);
         }
 
+        /// <summary>
+        /// Alus ampuu, kaikki siihen liittyvä.
+        /// </summary>
         public void ShootUpdate()
         {
             if (Raylib.IsKeyPressed(shootKey) && Raylib.GetTime() - lastShootTime > shootInterval)
             {
                 lastShootTime = Raylib.GetTime();
 
-                bullets.Add(new Bullet(position + (direction * size / 2), direction, bulletShootSpeed));
+                Raylib.PlaySound(laserSound); //sound
+                
+                bullets.Add(new Bullet(position + (direction * (size * 2)), direction, bulletTexture, angleDeg, bulletShootSpeed));
             }
+        }
+
+        public void ResetShip()
+        {
+            position = oldPos;
+            direction = oldDir;
+            angleRad = 0f;
+            velocity = new Vector2(0,0);
         }
     }
 }

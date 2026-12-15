@@ -1,4 +1,5 @@
-﻿using System.Numerics;
+﻿using System.Diagnostics;
+using System.Numerics;
 using Raylib_cs;
 
 namespace Ruptus_kirjasto
@@ -28,23 +29,23 @@ namespace Ruptus_kirjasto
             //X-akseli
             if (position.X < 0)
             {
-                position.X = Raylib.GetRenderWidth();
+                position.X += Raylib.GetRenderWidth();
                 return true;
             }
             else if (position.X > Raylib.GetScreenWidth())
             {
-                position.X = 0;
+                position.X -= Raylib.GetScreenWidth();
                 return true;
             }
             //Y-akseli
             if (position.Y < 0)
             {
-                position.Y = Raylib.GetRenderHeight();
+                position.Y += Raylib.GetRenderHeight();
                 return true;
             }
             else if (position.Y > Raylib.GetScreenHeight())
             {
-                position.Y = 0;
+                position.Y -= Raylib.GetScreenHeight();
                 return true;
             }
             //jos ei mee, palauta false
@@ -55,30 +56,38 @@ namespace Ruptus_kirjasto
         /// Piirtää kuvan toiselle puolelle, kun menee yli reunan.
         /// </summary>
         /// <returns></returns>
-        public bool OutOfBoundsDraw(Sprite sprite, Vector2 position, float rotationRadians)
+        public bool OutOfBoundsDraw(Sprite sprite, float rotationRadians)
         {
+            Vector2 newPos = position;
             //tarkista meneekö kuva yli näytön.
             //X-akseli
             if (position.X - size.X < 0)
             {
-                //MirrorDraw(Raylib.GetScreenWidth(), 0);
-                sprite.DrawRotated(position, rotationRadians);
+                //lisää X:n positioniin screenwidth, jotta se piirretään toiselle puolelle
+                newPos.X += Raylib.GetScreenWidth();
+                sprite.DrawRotated(newPos, rotationRadians);
                 return true;
             }
             else if (position.X + size.X > Raylib.GetScreenWidth())
             {
-                //MirrorDraw(-Raylib.GetScreenWidth(), 0);
+                //miinusta X:n positionista screenwidth, jotta se piirretään toiselle puolelle
+                newPos.X -= Raylib.GetScreenWidth();
+                sprite.DrawRotated(newPos, rotationRadians);
                 return true;
             }
             //Y-akseli
             if (position.Y - size.Y < 0)
             {
-                //MirrorDraw(0, Raylib.GetScreenHeight());
+                //lisää Y:n positioniin screenheight, jotta se piirretään toiselle puolelle
+                newPos.Y += Raylib.GetScreenHeight();
+                sprite.DrawRotated(newPos, rotationRadians);
                 return true;
             }
             else if (position.Y + size.Y > Raylib.GetScreenHeight())
             {
-                //MirrorDraw(0, -Raylib.GetScreenHeight());
+                //miinusta Y:n positionista screenheight, jotta se piirretään toiselle puolelle
+                newPos.Y -= Raylib.GetScreenHeight();
+                sprite.DrawRotated(newPos, rotationRadians);
                 return true;
             }
             //jos ei mee, palauta false
