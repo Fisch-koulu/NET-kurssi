@@ -28,7 +28,7 @@ namespace Asteroids
         public AsteroidRock(Vector2 position, Vector2 direction, float speed, Texture2D texture)
         {
             this.position = position;
-            this.radius = texture.Height;
+            this.radius = texture.Height/2;
             this.direction = direction;
             this.speed = speed;
             this.texture = texture;

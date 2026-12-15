@@ -103,7 +103,7 @@ namespace Asteroids
         /// <summary>
         /// Tekee uuden asteroidin.
         /// </summary>
-        public AsteroidRock CreateAsteroids(float size = 30f)
+        public AsteroidRock CreateAsteroids()
         {
             //random luku
             Random rand = new Random();
@@ -158,7 +158,7 @@ namespace Asteroids
             {
                 if (Raylib.CheckCollisionCircles(
                     asteroidit[a].Position, asteroidit[a].Radius,
-                    player.Position, texture.Height))
+                    player.Position, texture.Height/2-5))
                 {
                     Console.WriteLine("Hit player");
                     if (health <= 0)
